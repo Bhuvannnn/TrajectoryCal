@@ -1,0 +1,62 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Data & artifacts
+data/raw/
+data/interim/
+data/processed/
+artifacts/
+models/
+*.parquet
+*.feather
+*.pkl
+*.joblib
+wandb/
+mlruns/
+
+# Logs & traces
+logs/
+*.log
+traces/
+exports/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+
+# Docker volumes
+docker-data/
+postgres-data/
+clickhouse-data/
+grafana-data/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Optional heavy stacks
+langfuse/
+third_party/
+
+# Generated reports
+reports/html/
+reports/tmp/

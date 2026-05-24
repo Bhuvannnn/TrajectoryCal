@@ -1,0 +1,86 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+*.egg
+
+# Packaging / locks (keep pyproject.toml; ignore local lock if regenerated per machine)
+# uv.lock — uncomment to commit lockfile once Phase 0 adds pyproject.toml
+
+# Data & ML artifacts (generated locally)
+data/*
+!data/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+models/
+*.parquet
+*.feather
+*.pkl
+*.joblib
+wandb/
+mlruns/
+
+# Logs & traces
+logs/*
+!logs/.gitkeep
+*.log
+traces/
+exports/
+
+# Reports (generated; keep templates/docs only)
+reports/figures/
+reports/html/
+reports/tmp/
+reports/*.json
+!reports/.gitkeep
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Docker / local infra data
+docker-data/
+postgres-data/
+clickhouse-data/
+grafana-data/
+
+# IDE & OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Notebooks
+.ipynb_checkpoints/
+notebooks/.cache/
+
+# Optional vendored / cloned third-party stacks
+langfuse/
+third_party/
+
+# Cursor local state (keep .cursor/rules/ committed)
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**

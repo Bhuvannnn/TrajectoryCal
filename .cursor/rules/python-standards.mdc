@@ -1,0 +1,13 @@
+---
+description: Python style for TrajectoryCal src and tests
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Python standards
+
+- Python 3.11+, type hints on public APIs, from __future__ import annotations.
+- Pydantic v2 for schemas; no raw dicts across module boundaries.
+- Use logging with structured extra= (trace_id, p_success).
+- Domain errors: subclass TrajectoryCalError; no bare except.
+- Prefer Protocol + factory over concrete imports in core modules.

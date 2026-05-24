@@ -1,0 +1,39 @@
+# TrajectoryCal feature registry v1 — see docs/ARCHITECTURE.md §6
+version: v1
+features:
+  - name: tc_feat_step_count
+    group: cross_step
+    enabled: true
+  - name: tc_feat_tool_error_rate
+    group: tool
+    enabled: true
+  - name: tc_feat_retry_count
+    group: tool
+    enabled: true
+  - name: tc_feat_conf_mean
+    group: cross_step
+    enabled: true
+  - name: tc_feat_conf_std
+    group: cross_step
+    enabled: true
+  - name: tc_feat_conf_slope
+    group: cross_step
+    enabled: true
+  - name: tc_feat_plan_churn
+    group: structure
+    enabled: true
+  - name: tc_feat_early_error_ratio
+    group: structure
+    enabled: true
+  - name: tc_feat_logprob_volatility_mean
+    group: intra_step
+    enabled: true
+  - name: tc_feat_retrieval_unique_docs
+    group: retrieval
+    enabled: true
+  - name: tc_feat_retrieval_overlap
+    group: retrieval
+    enabled: true
+  - name: tc_feat_contradiction_score
+    group: contradiction
+    enabled: true

@@ -1,0 +1,14 @@
+---
+description: Testing requirements for TrajectoryCal
+globs: "tests/**/*.py"
+alwaysApply: false
+---
+
+# Testing rules
+
+- pytest only; fixtures in tests/fixtures/.
+- Golden trajectory tests for feature extraction.
+- API tests use httpx TestClient; no live server required.
+- Integration tests must not require paid APIs; use --mock paths.
+- Target >=80% coverage on src/trajectorycal (exclude demos/).
+- Each phase in docs/PROMPTS.md lists required tests — implement all before marking phase done.

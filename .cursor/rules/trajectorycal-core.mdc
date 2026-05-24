@@ -1,0 +1,13 @@
+---
+description: TrajectoryCal core architecture and phase discipline
+alwaysApply: true
+---
+
+# TrajectoryCal core rules
+
+- Follow docs/PROMPTS.md — implement one phase at a time; stop after acceptance criteria.
+- Hexagonal architecture: features, calibration, gac, policy must NOT import FastAPI, LangGraph, or SQLAlchemy.
+- Feature keys: tc_feat_<snake_case>. Config env: TRAJECTORYCAL_*.
+- Zero paid services by default; see docs/TECH_STACK.md.
+- Do not invent metrics in README — only from scripts/evaluate.py output.
+- Read AGENTS.md and docs/DESIGN_PATTERNS.md before structural changes.

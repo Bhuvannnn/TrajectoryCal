@@ -1,0 +1,14 @@
+# Runtime policy thresholds — override via env TRAJECTORYCAL_* where supported
+thresholds:
+  continue_min: 0.65
+  request_data_min: 0.50
+  run_verifier_min: 0.35
+  escalate_human_min: 0.15
+  # below escalate_human_min → stop
+
+actions:
+  continue: log_only
+  request_data: log_only
+  run_verifier: invoke_rule_based_verifier
+  escalate_human: write_to_logs
+  stop: halt_agent
