@@ -150,7 +150,7 @@ def feat_retrieval_overlap(events: list[TrajectoryEvent]) -> float:
     if len(sets) < 2:
         return 0.0
     overlaps: list[float] = []
-    for left, right in zip(sets, sets[1:], strict=True):
+    for left, right in zip(sets, sets[1:], strict=False):
         union = left | right
         if not union:
             overlaps.append(0.0)

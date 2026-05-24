@@ -39,7 +39,21 @@ docker compose up -d   # optional: Postgres + Grafana
 
 ## Project status
 
-**Planning / documentation phase.** Implementation follows [docs/PROMPTS.md](docs/PROMPTS.md) phase by phase.
+**Phases 0–3 implemented** (scaffold, schema/store, features, calibrator train/eval). See [docs/PROMPTS.md](docs/PROMPTS.md) for next phases (GAC, API, demo).
+
+### Evaluation metrics (synthetic val split, `n=20`)
+
+Computed by `python scripts/evaluate.py` from `data/synthetic/` — **not** resume bullets until you re-run on your held-out set:
+
+| Scorer | ECE ↓ | Brier ↓ | AUROC ↑ |
+|--------|-------|---------|---------|
+| Logistic calibrator (L1 + isotonic) | **0.00** | **0.00** | **1.00** |
+| Last-step confidence baseline | 0.53 | 0.38 | 0.67 |
+| Step-count heuristic | 0.40 | 0.25 | 0.50 |
+
+**ECE improvement vs last-step baseline:** 100% relative (0.53 → 0.00 on this small synthetic validation split).
+
+Reproduce: `python scripts/train_calibrator.py` then `python scripts/evaluate.py` → `reports/metrics.json` and `reports/figures/reliability_diagram.png`.
 
 ## License
 
