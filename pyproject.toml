@@ -73,6 +73,7 @@ module = [
     "matplotlib.*",
     "seaborn.*",
     "sklearn.*",
+    "yaml",
     "evidently.*",
     "langgraph.*",
     "langchain_core.*",

@@ -1,0 +1,18 @@
+{
+  "trace_id": "trace-minimal-001",
+  "version": "v1",
+  "features": {
+    "tc_feat_step_count": 10.0,
+    "tc_feat_tool_error_rate": 0.0,
+    "tc_feat_retry_count": 0.0,
+    "tc_feat_conf_mean": 0.765,
+    "tc_feat_conf_std": 0.055,
+    "tc_feat_conf_slope": -0.022,
+    "tc_feat_plan_churn": 0.0,
+    "tc_feat_early_error_ratio": 0.0,
+    "tc_feat_logprob_volatility_mean": 0.11,
+    "tc_feat_retrieval_unique_docs": 2.0,
+    "tc_feat_retrieval_overlap": 0.0,
+    "tc_feat_contradiction_score": 0.0
+  }
+}
