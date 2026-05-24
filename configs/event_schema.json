@@ -1,0 +1,61 @@
+{
+  "description": "Atomic unit of observability. Immutable after append.",
+  "properties": {
+    "trace_id": {
+      "title": "Trace Id",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "step_index": {
+      "minimum": 0,
+      "title": "Step Index",
+      "type": "integer"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "event_type": {
+      "enum": [
+        "llm_call",
+        "tool_call",
+        "tool_result",
+        "plan_update",
+        "retrieval",
+        "human",
+        "system"
+      ],
+      "title": "Event Type",
+      "type": "string"
+    },
+    "framework": {
+      "default": "unknown",
+      "title": "Framework",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    }
+  },
+  "required": [
+    "trace_id",
+    "run_id",
+    "step_index",
+    "timestamp",
+    "event_type",
+    "payload"
+  ],
+  "title": "TrajectoryEvent",
+  "type": "object"
+}

@@ -51,11 +51,8 @@ dev = [
 [project.urls]
 Repository = "https://github.com/TrajectoryCal/TrajectoryCal"
 
-[tool.hatch.build]
-directory = "src"
-
 [tool.hatch.build.targets.wheel]
-packages = ["trajectorycal"]
+packages = ["src/trajectorycal"]
 
 [tool.ruff]
 line-length = 100
