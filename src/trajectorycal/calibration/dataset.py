@@ -97,3 +97,24 @@ def train_val_split_by_trace_id(
         )
 
     return _subset(train_ids), _subset(val_ids)
+
+
+def filter_trajectories_by_domain(
+    trajectories: list[Trajectory],
+    domains: set[str],
+) -> list[Trajectory]:
+    """Keep trajectories whose ``domain`` field is in ``domains``."""
+    return [t for t in trajectories if t.domain in domains]
+
+
+def load_trajectories_from_domain_dirs(
+    base_dir: Path,
+    domain_names: list[str],
+) -> list[Trajectory]:
+    """Load trajectories from ``base_dir/<domain>/*.json``."""
+    all_trajectories: list[Trajectory] = []
+    for name in domain_names:
+        domain_dir = base_dir / name
+        if domain_dir.is_dir():
+            all_trajectories.extend(load_trajectories_from_dir(domain_dir))
+    return all_trajectories

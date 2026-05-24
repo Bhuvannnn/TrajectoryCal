@@ -51,8 +51,8 @@ def main() -> None:
     matrix = build_labeled_matrix(trajectories)
     _, val_data = train_val_split_by_trace_id(matrix, val_fraction=args.val_fraction, seed=args.seed)
 
-    calibrator = load_calibrator_for_eval(model_path)
-    report = run_evaluation(val_data, calibrator, figures_dir=args.figures_dir)
+    scorer = load_calibrator_for_eval(model_path)
+    report = run_evaluation(val_data, scorer, figures_dir=args.figures_dir)
     save_metrics_report(report, args.output)
 
     for scorer in report["scorers"]:

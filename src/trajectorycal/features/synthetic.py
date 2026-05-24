@@ -44,6 +44,7 @@ def generate_trajectory(
     mode: FailureMode,
     *,
     seed: int = 0,
+    domain: str = "synthetic",
 ) -> Trajectory:
     """Build a deterministic labeled trajectory for the given failure mode."""
     base = datetime(2026, 5, 24, 12, 0, 0, tzinfo=UTC)
@@ -115,8 +116,12 @@ def generate_trajectory(
         trace_id=trace_id,
         events=events,
         label_success=label_for_mode(mode),
-        domain="synthetic",
+        domain=domain,
     )
+
+
+GAC_TRAIN_DOMAINS: tuple[str, ...] = ("synthetic_a", "synthetic_b")
+GAC_OOD_DOMAIN: str = "synthetic_c"
 
 
 def write_synthetic_dataset(
@@ -124,14 +129,20 @@ def write_synthetic_dataset(
     count: int = 100,
     *,
     seed_offset: int = 0,
+    domain: str = "synthetic",
 ) -> list[Path]:
     """Write ``count`` trajectory JSON files; return paths written."""
     output_dir.mkdir(parents=True, exist_ok=True)
     paths: list[Path] = []
     for index in range(count):
         mode = FAILURE_MODES[index % len(FAILURE_MODES)]
-        trace_id = f"synthetic-{seed_offset + index:04d}"
-        trajectory = generate_trajectory(trace_id, mode, seed=seed_offset + index)
+        trace_id = f"{domain}-{seed_offset + index:04d}"
+        trajectory = generate_trajectory(
+            trace_id,
+            mode,
+            seed=seed_offset + index,
+            domain=domain,
+        )
         path = output_dir / f"{trace_id}.json"
         path.write_text(
             json.dumps(trajectory.model_dump(mode="json"), indent=2) + "\n",
@@ -139,3 +150,22 @@ def write_synthetic_dataset(
         )
         paths.append(path)
     return paths
+
+
+def write_gac_domain_datasets(
+    base_dir: Path,
+    *,
+    per_domain: int = 50,
+) -> dict[str, list[Path]]:
+    """Write synthetic_a, synthetic_b (train) and synthetic_c (OOD) subdirectories."""
+    offsets = {"synthetic_a": 0, "synthetic_b": 10_000, "synthetic_c": 20_000}
+    written: dict[str, list[Path]] = {}
+    for domain, offset in offsets.items():
+        out = base_dir / domain
+        written[domain] = write_synthetic_dataset(
+            out,
+            count=per_domain,
+            seed_offset=offset,
+            domain=domain,
+        )
+    return written

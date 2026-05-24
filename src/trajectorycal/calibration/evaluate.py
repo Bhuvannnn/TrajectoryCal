@@ -12,6 +12,7 @@ from trajectorycal.calibration.logistic import LogisticCalibrator
 from trajectorycal.calibration.metrics import compute_metrics
 from trajectorycal.calibration.plots import reliability_diagram
 from trajectorycal.calibration.protocol import CalibratorProtocol
+from trajectorycal.gac.bundle import GACBundle
 
 
 def evaluate_scorer(
@@ -23,15 +24,24 @@ def evaluate_scorer(
     return {"name": name, **metrics}
 
 
+def _predict_calibrator(
+    val_data: LabeledFeatureMatrix,
+    scorer: CalibratorProtocol | GACBundle,
+) -> Any:
+    if isinstance(scorer, GACBundle):
+        return scorer.predict_proba(val_data.X)
+    return scorer.predict_proba(val_data.X)
+
+
 def run_evaluation(
     val_data: LabeledFeatureMatrix,
-    calibrator: CalibratorProtocol,
+    calibrator: CalibratorProtocol | GACBundle,
     *,
     figures_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Evaluate calibrator and baselines on validation data."""
     y_val = val_data.y
-    cal_probs = calibrator.predict_proba(val_data.X)
+    cal_probs = _predict_calibrator(val_data, calibrator)
 
     last_step = LastStepBaseline()
     step_count = StepCountHeuristic()
@@ -72,5 +82,9 @@ def save_metrics_report(report: dict[str, Any], path: Path) -> None:
     path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
-def load_calibrator_for_eval(path: Path) -> LogisticCalibrator:
+def load_calibrator_for_eval(path: Path) -> LogisticCalibrator | GACBundle:
+    from trajectorycal.gac.bundle import is_gac_bundle
+
+    if is_gac_bundle(path):
+        return GACBundle.load(path)
     return LogisticCalibrator.load(path)
