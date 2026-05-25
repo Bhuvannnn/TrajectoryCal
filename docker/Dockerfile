@@ -17,6 +17,8 @@ COPY configs ./configs
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir .
 
+ENV TRAJECTORYCAL_CONFIG_DIR=/build/configs
+
 RUN mkdir -p data/synthetic artifacts \
     && python scripts/generate_synthetic.py --count 80 \
     && python scripts/train_calibrator.py --legacy-flat --data-dir data --per-domain 80 --no-isotonic
@@ -36,6 +38,7 @@ COPY --from=builder /build/artifacts ./artifacts
 COPY pyproject.toml README.md ./
 
 ENV PYTHONPATH=/app/src \
+    TRAJECTORYCAL_CONFIG_DIR=/app/configs \
     TRAJECTORYCAL_API_HOST=0.0.0.0 \
     TRAJECTORYCAL_API_PORT=8000 \
     TRAJECTORYCAL_SQLITE_PATH=/app/data/trajectorycal.db \

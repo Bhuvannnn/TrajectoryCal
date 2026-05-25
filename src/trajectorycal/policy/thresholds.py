@@ -8,10 +8,10 @@ from typing import Any
 
 import yaml
 
+from trajectorycal.config.paths import configs_dir
 from trajectorycal.config.settings import Settings
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_POLICY_PATH = _REPO_ROOT / "configs" / "policy_default.yaml"
+DEFAULT_POLICY_PATH = configs_dir() / "policy_default.yaml"
 
 
 @dataclass(frozen=True)

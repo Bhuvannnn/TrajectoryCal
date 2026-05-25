@@ -12,6 +12,7 @@ from typing import Any
 
 import yaml
 
+from trajectorycal.config.paths import configs_dir
 from trajectorycal.features.definitions import (
     CONFIDENCE_FEATURE_NAMES,
     FEATURE_COMPUTE_FNS,
@@ -24,8 +25,7 @@ from trajectorycal.features.definitions import (
 from trajectorycal.features.proxies import ConfidenceProxy
 from trajectorycal.schema.events import TrajectoryEvent
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_FEATURES_PATH = _REPO_ROOT / "configs" / "features_v1.yaml"
+DEFAULT_FEATURES_PATH = configs_dir() / "features_v1.yaml"
 
 
 @dataclass(frozen=True)

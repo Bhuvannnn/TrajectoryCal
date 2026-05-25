@@ -18,6 +18,7 @@ services:
     ports:
       - "8000:8000"
     environment:
+      TRAJECTORYCAL_CONFIG_DIR: /app/configs
       TRAJECTORYCAL_STORE_BACKEND: sqlite
       TRAJECTORYCAL_SQLITE_PATH: /app/data/trajectorycal.db
       TRAJECTORYCAL_MODEL_PATH: /app/artifacts/gac_calibrator.joblib
