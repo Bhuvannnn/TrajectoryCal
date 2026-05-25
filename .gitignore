@@ -89,3 +89,7 @@ third_party/
 .cursor/*
 !.cursor/rules/
 !.cursor/rules/**
+
+# Personal project guide (local only)
+docs/PROJECT_GUIDE.md
+docs/PROJECT_GUIDE.html
