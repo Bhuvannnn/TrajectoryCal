@@ -1,0 +1,16 @@
+{
+  "ood_domain": "synthetic_c",
+  "train_domains": ["synthetic_a", "synthetic_b"],
+  "feature_registry_version": "v1",
+  "n_ood": 50,
+  "transfer_protocol": "standardize_with_frozen_train_stats_then_predict_no_refit",
+  "metrics": {
+    "ece": 0.0,
+    "brier": 0.0,
+    "auroc": 1.0
+  },
+  "score_range": {
+    "min": 0.0,
+    "max": 1.0
+  }
+}

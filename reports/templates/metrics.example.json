@@ -1,0 +1,39 @@
+{
+  "n_val": 20,
+  "feature_names": [
+    "tc_feat_conf_mean",
+    "tc_feat_conf_slope",
+    "tc_feat_conf_std",
+    "tc_feat_contradiction_score",
+    "tc_feat_early_error_ratio",
+    "tc_feat_logprob_volatility_mean",
+    "tc_feat_plan_churn",
+    "tc_feat_retrieval_overlap",
+    "tc_feat_retrieval_unique_docs",
+    "tc_feat_retry_count",
+    "tc_feat_step_count",
+    "tc_feat_tool_error_rate"
+  ],
+  "scorers": [
+    {
+      "name": "logistic_calibrator",
+      "ece": 0.0,
+      "brier": 0.0,
+      "auroc": 1.0
+    },
+    {
+      "name": "last_step_baseline",
+      "ece": 0.53,
+      "brier": 0.38,
+      "auroc": 0.67
+    },
+    {
+      "name": "step_count_heuristic",
+      "ece": 0.4,
+      "brier": 0.25,
+      "auroc": 0.5
+    }
+  ],
+  "ece_improvement_vs_last_step_pct": 100.0,
+  "reliability_diagram": "reports/figures/reliability_diagram.png"
+}

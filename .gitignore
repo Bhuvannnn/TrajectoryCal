@@ -12,6 +12,7 @@ __pycache__/
 .ruff_cache/
 .coverage
 .coverage.*
+coverage.xml
 htmlcov/
 dist/
 build/
@@ -48,6 +49,7 @@ reports/figures/
 reports/html/
 reports/tmp/
 reports/*.json
+!reports/templates/*.json
 reports/drift_report.html
 reports/model_card.html
 reports/model_card.md

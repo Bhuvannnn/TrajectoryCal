@@ -1,7 +1,7 @@
 .PHONY: install lint typecheck test format check
 
 install:
-	pip install -e ".[dev]"
+	uv pip install -e ".[dev,demo]" || pip install -e ".[dev,demo]"
 
 lint:
 	ruff check src tests
@@ -11,6 +11,9 @@ typecheck:
 
 test:
 	pytest
+
+test-cov:
+	pytest --cov=trajectorycal --cov-report=term-missing
 
 format:
 	ruff format src tests
