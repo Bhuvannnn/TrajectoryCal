@@ -88,6 +88,9 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-ra"
+markers = [
+    "smoke: optional Docker build smoke tests (RUN_DOCKER_SMOKE=1)",
+]
 
 [tool.coverage.run]
 source = ["trajectorycal"]

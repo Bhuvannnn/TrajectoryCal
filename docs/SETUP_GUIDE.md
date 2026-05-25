@@ -126,13 +126,63 @@ You do **not** need Ollama or any local model server for this project.
 
 ## 6. Docker setup (Phase 8)
 
+Default stack: **API + SQLite** (no Postgres required for the API today).
+
 ```bash
+# From repo root — build and run API (health: http://localhost:8000/health)
 docker compose -f docker/compose.yml up --build trajectorycal-api
-# Optional profiles:
-docker compose -f docker/compose.yml --profile postgres --profile observability up -d
+
+# Detached
+docker compose -f docker/compose.yml up --build -d trajectorycal-api
+docker compose -f docker/compose.yml ps
+curl http://localhost:8000/health
 ```
 
-Grafana: http://localhost:3000 (default admin/admin — change in compose file).
+### Optional profile: Postgres 16
+
+Provisions a Postgres instance for future `TRAJECTORYCAL_STORE_BACKEND=postgres` work. The API still uses SQLite by default.
+
+```bash
+docker compose -f docker/compose.yml --profile postgres up -d postgres
+```
+
+Connection string (when Postgres store is enabled):  
+`postgresql://trajectorycal:trajectorycal@localhost:5432/trajectorycal`
+
+### Optional profile: observability (Prometheus, Grafana, Jaeger)
+
+```bash
+OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317 \
+  docker compose -f docker/compose.yml --profile observability up --build -d
+
+# UIs
+# - API docs:     http://localhost:8000/docs
+# - Prometheus:   http://localhost:9090
+# - Grafana:      http://localhost:3000  (admin / admin)
+# - Jaeger:       http://localhost:16686
+```
+
+Import the **TrajectoryCal** dashboard from `grafana/dashboards/trajectorycal.json` (auto-provisioned when the observability profile is up). Panels:
+
+- Event ingest rate (`trajectorycal_events_ingested_total`)
+- Score latency p50/p95 (`trajectorycal_score_latency_seconds`)
+- Policy action rate (`trajectorycal_scores_total`)
+
+OpenTelemetry: set `OTEL_EXPORTER_OTLP_ENDPOINT` (see above) so spans export to Jaeger.
+
+### Docker smoke test (optional)
+
+```bash
+RUN_DOCKER_SMOKE=1 pytest tests/smoke/test_dockerfile.py -v
+```
+
+CI does not run this by default (documented manual / main-branch check).
+
+### Tear down
+
+```bash
+docker compose -f docker/compose.yml --profile observability --profile postgres down -v
+```
 
 ---
 

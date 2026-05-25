@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from trajectorycal.api.deps import AppServices, build_services, get_scoring_service, get_store
 from trajectorycal.api.scoring import ScoringService
+from trajectorycal.api.telemetry import configure_opentelemetry
 from trajectorycal.config.settings import Settings
 from trajectorycal.errors import SchemaValidationError, StoreError, TrajectoryCalError
 from trajectorycal.schema.builder import TrajectoryBuilder
@@ -53,6 +54,7 @@ class ScoreRequest(BaseModel):
 
 def create_app(settings: Settings | None = None, *, services: AppServices | None = None) -> FastAPI:
     """Create FastAPI app with injected services (for tests and production)."""
+    configure_opentelemetry()
     app_services = services or build_services(settings)
     app = FastAPI(
         title="TrajectoryCal",

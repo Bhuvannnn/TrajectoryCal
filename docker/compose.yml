@@ -1,0 +1,109 @@
+# TrajectoryCal — Docker Compose (Phase 8)
+#
+# Default (API + SQLite):
+#   docker compose -f docker/compose.yml up --build trajectorycal-api
+#
+# With Postgres:
+#   docker compose -f docker/compose.yml --profile postgres up -d
+#
+# With observability (Prometheus, Grafana, Jaeger):
+#   docker compose -f docker/compose.yml --profile observability up -d
+
+services:
+  trajectorycal-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: trajectorycal-api:local
+    ports:
+      - "8000:8000"
+    environment:
+      TRAJECTORYCAL_STORE_BACKEND: sqlite
+      TRAJECTORYCAL_SQLITE_PATH: /app/data/trajectorycal.db
+      TRAJECTORYCAL_MODEL_PATH: /app/artifacts/gac_calibrator.joblib
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-trajectorycal}
+    volumes:
+      - trajectorycal-data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - trajectorycal
+
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: trajectorycal
+      POSTGRES_PASSWORD: trajectorycal
+      POSTGRES_DB: trajectorycal
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trajectorycal -d trajectorycal"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - trajectorycal
+
+  prometheus:
+    profiles: ["observability"]
+    image: prom/prometheus:v2.54.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      trajectorycal-api:
+        condition: service_healthy
+    networks:
+      - trajectorycal
+
+  grafana:
+    profiles: ["observability"]
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    networks:
+      - trajectorycal
+
+  jaeger:
+    profiles: ["observability"]
+    image: jaegertracing/all-in-one:1.61
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    networks:
+      - trajectorycal
+
+volumes:
+  trajectorycal-data:
+  postgres-data:
+
+networks:
+  trajectorycal:
+    driver: bridge
