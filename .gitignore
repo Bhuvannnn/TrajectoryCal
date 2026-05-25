@@ -48,6 +48,9 @@ reports/figures/
 reports/html/
 reports/tmp/
 reports/*.json
+reports/drift_report.html
+reports/model_card.html
+reports/model_card.md
 !reports/.gitkeep
 
 # Environment & secrets

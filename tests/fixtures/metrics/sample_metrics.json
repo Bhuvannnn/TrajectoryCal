@@ -1,0 +1,26 @@
+{
+  "n_val": 20,
+  "feature_names": ["tc_feat_step_count", "tc_feat_tool_error_rate"],
+  "scorers": [
+    {
+      "name": "logistic_calibrator",
+      "ece": 0.08,
+      "brier": 0.12,
+      "auroc": 0.91
+    },
+    {
+      "name": "last_step_baseline",
+      "ece": 0.22,
+      "brier": 0.24,
+      "auroc": 0.62
+    },
+    {
+      "name": "step_count_heuristic",
+      "ece": 0.18,
+      "brier": 0.20,
+      "auroc": 0.58
+    }
+  ],
+  "ece_improvement_vs_last_step_pct": 63.6,
+  "reliability_diagram": "reports/figures/reliability_diagram.png"
+}
