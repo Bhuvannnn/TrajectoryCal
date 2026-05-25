@@ -295,6 +295,7 @@ K8s: documented as future; not in MVP compose.
 | Extension | Interface |
 |-----------|-----------|
 | New framework | `BaseAdapter.emit(event: TrajectoryEvent)` |
+| LangGraph (Phase 6) | `LangGraphTrajectoryAdapter` + `EventCollector` (`HttpApiEventCollector`, `InMemoryEventCollector`); demo: `demos/langgraph_agent/` |
 | New features | Register in `features/registry.py` + YAML version |
 | New calibrator | `CalibratorProtocol.fit/predict` |
 | Verifier tool | `VerifierProtocol.verify(trajectory) -> bool` |

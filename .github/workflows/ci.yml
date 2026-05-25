@@ -19,7 +19,7 @@ jobs:
           cache: pip
 
       - name: Install package
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,demo]"
 
       - name: Ruff
         run: ruff check src tests
