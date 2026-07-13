@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrajectoryCal — Interview Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --surface: #121a24;
+      --border: #243044;
+      --text: #e8eef5;
+      --muted: #8b9cb3;
+      --accent: #5b9fd4;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header h1 span { color: var(--accent); }
+    header p { font-size: 0.85rem; color: var(--muted); }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr 320px;
+      gap: 0;
+      min-height: calc(100vh - 72px);
+    }
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .panel {
+      border-right: 1px solid var(--border);
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .panel:last-child { border-right: none; }
+    .panel h2 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    .run-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin-bottom: 0.6rem;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .run-card:hover { border-color: var(--accent); }
+    .run-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .run-card h3 { font-size: 0.95rem; margin-bottom: 0.25rem; }
+    .run-card p { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+    .center { padding: 1.25rem; overflow-y: auto; }
+    .task-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .task-bar .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .task-bar .task { font-size: 1.05rem; font-weight: 600; margin-top: 0.25rem; }
+    .controls { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    button {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.primary { background: linear-gradient(135deg, #1e3a5f, #2563eb); border-color: #3b82f6; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .timeline { position: relative; padding-left: 1.5rem; }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 0.45rem;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: 2px;
+      background: var(--border);
+    }
+    .event {
+      position: relative;
+      margin-bottom: 0.65rem;
+      opacity: 0.25;
+      transform: translateX(-4px);
+      transition: opacity 0.35s, transform 0.35s;
+    }
+    .event.visible { opacity: 1; transform: translateX(0); }
+    .event::before {
+      content: "";
+      position: absolute;
+      left: -1.15rem;
+      top: 0.55rem;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+      border: 2px solid var(--bg);
+    }
+    .event.visible::before { background: var(--accent); }
+    .event.error.visible::before { background: var(--bad); }
+    .event-inner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+    }
+    .event-type {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--accent);
+    }
+    .event-detail { font-size: 0.82rem; color: var(--muted); margin-top: 0.2rem; }
+    .score-panel .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      padding: 1rem 0;
+    }
+    .gauge-wrap { text-align: center; margin: 1rem 0; }
+    .gauge-value {
+      font-size: 2.75rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .gauge-value.good { color: var(--good); }
+    .gauge-value.mid { color: var(--warn); }
+    .gauge-value.bad { color: var(--bad); }
+    .gauge-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; }
+    .policy-badge {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0.5rem 0 0.75rem;
+    }
+    .policy-continue { background: rgba(52, 211, 153, 0.15); color: var(--good); }
+    .policy-stop { background: rgba(248, 113, 113, 0.15); color: var(--bad); }
+    .policy-escalate { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
+    .policy-other { background: rgba(91, 159, 212, 0.15); color: var(--accent); }
+    .compare {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 0.8rem;
+      margin-bottom: 0.75rem;
+    }
+    .compare row { display: flex; justify-content: space-between; margin: 0.25rem 0; }
+    .feat { margin-top: 0.75rem; }
+    .feat-row {
+      display: grid;
+      grid-template-columns: 1fr 48px;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.35rem;
+      font-size: 0.72rem;
+    }
+    .feat-row span { color: var(--muted); font-family: "JetBrains Mono", monospace; }
+    .bar-bg { height: 6px; background: var(--border); border-radius: 3px; grid-column: 1 / -1; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 3px; max-width: 100%; }
+    .reason { font-size: 0.78rem; color: var(--muted); line-height: 1.4; margin-top: 0.5rem; }
+    .flow-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1><span>TrajectoryCal</span> — Interview Showcase</h1>
+      <p>Pick a run → play trajectory → live P(success) + policy</p>
+    </div>
+    <p>HTC features · GAC calibrator · runtime policy</p>
+  </header>
+
+  <div class="layout">
+    <aside class="panel">
+      <h2>Agent runs</h2>
+      <div id="run-list"></div>
+    </aside>
+
+    <main class="center">
+      <div class="task-bar">
+        <div class="label">Task</div>
+        <div class="task" id="task-text">Select a run to begin</div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="btn-play" disabled>▶ Play full flow</button>
+        <button id="btn-score" disabled>Score now</button>
+        <button id="btn-reset" disabled>Reset</button>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </main>
+
+    <aside class="panel score-panel">
+      <h2>Calibration result</h2>
+      <div id="score-area" class="empty">
+        Run the flow or click <strong>Score now</strong> to see P(success), policy action, and top features.
+      </div>
+    </aside>
+  </div>
+
+  <p class="flow-hint">Events → features (HTC) → GAC → P(success) → policy · Offline eval uses ECE / AUROC on labeled runs</p>
+
+  <script>
+    const EVENT_ICONS = {
+      system: "🟢",
+      plan_update: "📋",
+      llm_call: "🧠",
+      tool_call: "🔧",
+      tool_result: "📦",
+      retrieval: "🔍",
+      human: "👤",
+    };
+
+    let runs = [];
+    let currentRun = null;
+    let currentEvents = [];
+    let playTimer = null;
+
+    function eventDetail(ev) {
+      const p = ev.payload || {};
+      switch (ev.event_type) {
+        case "system": return p.message || "Run started";
+        case "plan_update": return p.plan_text || "Plan updated";
+        case "llm_call":
+          return `confidence ${p.confidence ?? "?"} · ${(p.assistant_text || p.model_id || "").toString().slice(0, 60)}`;
+        case "tool_call": return `call ${p.tool_name || "tool"}`;
+        case "tool_result":
+          return `${p.tool_name || "tool"} → ${p.success === false ? "FAILED" : "ok"}`;
+        case "retrieval": return `docs: ${(p.doc_ids || []).join(", ") || "—"}`;
+        case "human": return p.content || "Human step";
+        default: return JSON.stringify(p).slice(0, 80);
+      }
+    }
+
+    function policyClass(action) {
+      if (action === "continue") return "policy-continue";
+      if (action === "stop") return "policy-stop";
+      if (action === "escalate_human") return "policy-escalate";
+      return "policy-other";
+    }
+
+    function pClass(p) {
+      if (p >= 0.65) return "good";
+      if (p >= 0.15) return "mid";
+      return "bad";
+    }
+
+    async function loadRuns() {
+      const res = await fetch("/api/runs");
+      runs = await res.json();
+      const list = document.getElementById("run-list");
+      list.innerHTML = "";
+      runs.forEach((r, i) => {
+        const el = document.createElement("div");
+        el.className = "run-card";
+        el.dataset.id = r.id;
+        el.innerHTML = `<h3>${r.title}</h3><p>${r.subtitle}</p><p style="margin-top:0.35rem">${r.event_count} events</p>`;
+        el.onclick = () => selectRun(r.id);
+        list.appendChild(el);
+        if (i === 0) selectRun(r.id);
+      });
+    }
+
+    async function selectRun(id) {
+      resetTimeline();
+      document.querySelectorAll(".run-card").forEach(c => c.classList.toggle("active", c.dataset.id === id));
+      const res = await fetch(`/api/runs/${id}`);
+      currentRun = await res.json();
+      currentEvents = currentRun.trajectory.events || [];
+      document.getElementById("task-text").textContent = currentRun.task;
+      document.getElementById("btn-play").disabled = false;
+      document.getElementById("btn-score").disabled = false;
+      document.getElementById("btn-reset").disabled = false;
+      renderTimeline(false);
+      document.getElementById("score-area").innerHTML = '<p class="empty">Click <strong>Play full flow</strong> or <strong>Score now</strong>.</p>';
+    }
+
+    function renderTimeline(showAll) {
+      const tl = document.getElementById("timeline");
+      tl.innerHTML = "";
+      currentEvents.forEach((ev, i) => {
+        const div = document.createElement("div");
+        const failed = ev.event_type === "tool_result" && ev.payload && ev.payload.success === false;
+        div.className = "event" + (showAll ? " visible" : "") + (failed ? " error" : "");
+        div.innerHTML = `
+          <div class="event-inner">
+            <div class="event-type">${EVENT_ICONS[ev.event_type] || "•"} step ${ev.step_index} · ${ev.event_type}</div>
+            <div class="event-detail">${eventDetail(ev)}</div>
+          </div>`;
+        tl.appendChild(div);
+        if (!showAll) div.dataset.index = i;
+      });
+    }
+
+    function resetTimeline() {
+      if (playTimer) clearInterval(playTimer);
+      playTimer = null;
+      renderTimeline(false);
+      document.querySelectorAll(".event").forEach(e => e.classList.remove("visible"));
+    }
+
+    document.getElementById("btn-reset").onclick = () => {
+      resetTimeline();
+      document.getElementById("score-area").innerHTML = '<p class="empty">Timeline reset.</p>';
+    };
+
+    document.getElementById("btn-play").onclick = async () => {
+      resetTimeline();
+      const events = document.querySelectorAll(".event");
+      let i = 0;
+      document.getElementById("btn-play").disabled = true;
+      playTimer = setInterval(() => {
+        if (i < events.length) {
+          events[i].classList.add("visible");
+          events[i].scrollIntoView({ behavior: "smooth", block: "nearest" });
+          i++;
+        } else {
+          clearInterval(playTimer);
+          playTimer = null;
+          document.getElementById("btn-play").disabled = false;
+          scoreRun();
+        }
+      }, 450);
+    };
+
+    document.getElementById("btn-score").onclick = scoreRun;
+
+    async function scoreRun() {
+      if (!currentRun) return;
+      const area = document.getElementById("score-area");
+      area.innerHTML = "<p class='empty'>Scoring…</p>";
+      const res = await fetch(`/api/runs/${currentRun.id}/score`, { method: "POST" });
+      const data = await res.json();
+      const c = data.calibration;
+      const pct = (c.p_success * 100).toFixed(1);
+      const last = data.last_step_confidence != null ? (data.last_step_confidence * 100).toFixed(1) : "—";
+      const label = data.label_success === true ? "success" : data.label_success === false ? "failure" : "unknown";
+
+      const contribs = c.top_contributions || [];
+      const feats = Object.entries(data.features || {})
+        .filter(([k]) => k.startsWith("tc_feat_"))
+        .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+        .slice(0, 6);
+      const maxF = Math.max(...feats.map(([, v]) => Math.abs(v)), 0.01);
+
+      area.innerHTML = `
+        <div class="gauge-wrap">
+          <div class="gauge-value ${pClass(c.p_success)}">${pct}%</div>
+          <div class="gauge-label">P(success) · ground truth: ${label}</div>
+        </div>
+        <div class="policy-badge ${policyClass(c.policy_action)}">${c.policy_action.replace(/_/g, " ")}</div>
+        <div class="compare">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem">
+            <span>TrajectoryCal P(success)</span><strong>${pct}%</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:var(--muted)">
+            <span>Last-step confidence only</span><span>${last}%</span>
+          </div>
+        </div>
+        <p class="reason">${c.policy_reason || ""}</p>
+        <div class="feat"><h2 style="margin-bottom:0.5rem">Top features</h2>
+          ${feats.map(([k, v]) => `
+            <div class="feat-row">
+              <span>${k.replace("tc_feat_", "")}</span>
+              <span>${Number(v).toFixed(2)}</span>
+              <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, Math.abs(v) / maxF * 100)}%"></div></div>
+            </div>`).join("")}
+        </div>`;
+    }
+
+    loadRuns().catch(err => {
+      document.getElementById("run-list").innerHTML = `<p style="color:var(--bad)">${err.message}</p>`;
+    });
+  </script>
+</body>
+</html>

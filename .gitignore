@@ -90,6 +90,8 @@ third_party/
 !.cursor/rules/
 !.cursor/rules/**
 
-# Personal project guide (local only)
+# Personal docs (local only)
 docs/PROJECT_GUIDE.md
 docs/PROJECT_GUIDE.html
+docs/LINKEDIN_POST.md
+docs/LINKEDIN_ARCHITECTURE.html

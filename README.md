@@ -85,6 +85,10 @@ uvicorn trajectorycal.api.app:app --reload
 
 # LangGraph demo (mock LLM, streams events to API)
 python demos/langgraph_agent/run_demo.py --mock
+
+# Interview showcase UI (one-click trajectory + score demo)
+python demos/showcase/run.py
+# → http://127.0.0.1:8765
 ```
 
 **Docker (optional):** [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md#6-docker-setup-phase-8)
